@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use PRISMA 2020 Lite, please cite it as below, together with the PRISMA 2020 statement."
+title: "PRISMA 2020 Lite: free flow-diagram calculator and screening tracker for systematic reviews"
+version: "1.0.0"
+date-released: "2026-11-30"
+license: CC-BY-4.0
+authors:
+  - name: "AtioSci Lab (ATIO OÜ)"
+url: "https://sci.atioou.com"
+keywords:
+  - PRISMA 2020
+  - systematic review
+  - flow diagram
+  - screening
+  - evidence synthesis
+references:
+  - type: article
+    title: "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews"
+    authors:
+      - family-names: Page
+        given-names: Matthew J.
+    journal: BMJ
+    volume: 372
+    start: n71
+    year: 2021
+    doi: 10.1136/bmj.n71

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISMA 2020 Flow Diagram Generator · AtioSci Lab</title>
+<style>
+  :root { --navy:#12355B; --teal:#1B998B; --amber:#E8A33D; --ink:#1F2933; --muted:#5B6B7A; --line:#D5DEE7; --bg:#F5F7FA; --ok:#2E8B57; --bad:#C0392B; --warn:#B7791F; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.45 "Segoe UI", Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:12px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:17px; margin:0; font-weight:600; }
+  header .brand { font-size:12px; opacity:.8; }
+  header .spacer { flex:1; }
+  button, select { font:inherit; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--teal); border-color:var(--teal); color:#fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid var(--amber); outline-offset:1px; }
+  .seg { display:inline-flex; border:1px solid rgba(255,255,255,.5); border-radius:6px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; background:transparent; color:#fff; padding:5px 10px; }
+  .seg button[aria-pressed="true"] { background:#fff; color:var(--navy); font-weight:600; }
+  main { display:grid; grid-template-columns: minmax(330px, 420px) 1fr; gap:18px; padding:18px; align-items:start; }
+  main > section { min-width: 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--navy); margin:4px 0 10px; }
+  fieldset { border:0; padding:0; margin:0 0 14px; }
+  legend { font-weight:600; color:var(--teal); margin-bottom:6px; font-size:13px; }
+  .row { display:grid; grid-template-columns: 1fr 92px; gap:8px; align-items:center; margin-bottom:6px; }
+  .row label { font-size:13px; }
+  input[type=number], input[type=text], textarea { font:inherit; width:100%; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:#FFFDF5; }
+  textarea { min-height:58px; resize:vertical; font-size:12.5px; }
+  .opts label { display:flex; gap:8px; align-items:center; margin:4px 0; font-size:13px; }
+  .reason { display:grid; grid-template-columns: 1fr 70px 28px; gap:6px; margin-bottom:5px; }
+  .reason button { padding:2px 0; }
+  .hint { font-size:12px; color:var(--muted); margin:2px 0 8px; }
+  #checks ul { list-style:none; margin:0; padding:0; }
+  #checks li { padding:6px 8px; border-radius:6px; margin-bottom:5px; font-size:13px; display:flex; gap:8px; }
+  #checks li .tag { font-weight:700; min-width:74px; }
+  #checks li.ok { background:#E8F5EE; } #checks li.ok .tag { color:var(--ok); }
+  #checks li.bad { background:#FBEAEA; } #checks li.bad .tag { color:var(--bad); }
+  #checks li.info { background:#FFF6E5; } #checks li.info .tag { color:var(--warn); }
+  #svgwrap { overflow:auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:14px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  footer { padding:6px 20px 24px; font-size:12px; color:var(--muted); max-width:1100px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+</style>
+</head>
+<body data-default-lang="en">
+<header>
+  <div>
+    <h1 id="t-title">PRISMA 2020 Flow Diagram Generator</h1>
+    <div class="brand" id="t-brand">AtioSci Lab · works offline · nothing is uploaded</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" id="lang-en" aria-pressed="true">EN</button>
+    <button type="button" id="lang-fr" aria-pressed="false">FR</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="t-inputs">
+    <h2 id="t-inputs">Inputs</h2>
+    <div class="opts" id="opts"></div>
+    <form id="form" autocomplete="off" onsubmit="return false"></form>
+    <div class="toolbar">
+      <button type="button" id="btn-example"></button>
+      <button type="button" id="btn-reset"></button>
+    </div>
+  </section>
+  <section>
+    <div class="card" id="checks" aria-live="polite"></div>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btn-svg"></button>
+      <button type="button" class="primary" id="btn-png"></button>
+      <button type="button" id="btn-print"></button>
+    </div>
+    <div id="svgwrap"></div>
+  </section>
+</main>
+<footer id="t-footer"></footer>
+
+<script>
+"use strict";
+const I18N = {
+  en: {
+    title: "PRISMA 2020 Flow Diagram Generator", brand: "AtioSci Lab · works offline · nothing is uploaded",
+    inputs: "Inputs", optUpdated: "Updated review (includes studies from a previous version)",
+    optOther: "Studies also identified via other methods (websites, organisations, citation searching)",
+    optFoot: "Show footnotes under the diagram", optAuto: "Split exclusions by human / automation tool",
+    gId: "Identification – databases & registers", gScr: "Screening – databases & registers",
+    gOth: "Other methods", gInc: "Included", gPrev: "Previous version of the review",
+    databases: "Records from databases", registers: "Records from registers",
+    dbList: "Optional: records per database (one per line, e.g. MEDLINE = 150)",
+    dup: "Duplicate records removed", auto: "Records marked as ineligible by automation tools",
+    rem: "Records removed for other reasons", screened: "Records screened", excluded: "Records excluded",
+    excH: "… excluded by a human", excA: "… excluded by automation tools",
+    sought: "Reports sought for retrieval", notret: "Reports not retrieved", assessed: "Reports assessed for eligibility",
+    reasons: "Reports excluded – reasons", addReason: "+ Add reason", reasonPh: "Reason",
+    websites: "Records from websites", orgs: "Records from organisations", cit: "Records from citation searching",
+    othm: "Records from other sources", stuInc: "Studies included", repInc: "Reports of included studies",
+    prevStu: "Studies included in previous version", prevRep: "Reports of studies in previous version",
+    totStu: "Total studies included", totRep: "Reports of total included studies",
+    example: "Load example", reset: "Clear all", svg: "Download SVG", png: "Download PNG (high-res)", print: "Print / PDF",
+    checksTitle: "Consistency checks", ok: "OK", bad: "CHECK", info: "INFO", noData: "Enter numbers to run the checks.",
+    c1: "Records screened = identified − removed before screening", c2: "Records excluded ≤ records screened",
+    c3: "Reports sought = records screened − records excluded (can legitimately differ: explain in Methods)",
+    c4: "Reports assessed = reports sought − reports not retrieved",
+    c5: "Reports of included studies = reports assessed − reports excluded (all routes)",
+    c6: "Studies included ≤ reports of included studies", c7: "Human + automation exclusions = records excluded",
+    c8: "Totals = new + previous version", c9: "Other methods: reports assessed = sought − not retrieved",
+    footer: "Box wording follows the PRISMA 2020 flow diagram template (Page MJ, et al. BMJ 2021;372:n71. doi:10.1136/bmj.n71), licensed CC BY 4.0. Not affiliated with or endorsed by the PRISMA Group. Your data stay in this browser (saved locally).",
+    // diagram text (official template wording)
+    d: { hdrDb:"Identification of studies via databases and registers", hdrDbU:"Identification of new studies via databases and registers",
+      hdrOth:"Identification of studies via other methods", hdrOthU:"Identification of new studies via other methods", hdrPrev:"Previous studies",
+      sideId:"Identification", sideScr:"Screening", sideInc:"Included",
+      recFrom:"Records identified from*:", databases:"Databases", registers:"Registers",
+      removed:"Records removed before screening:", dup:"Duplicate records removed", auto:"Records marked as ineligible by automation tools", rem:"Records removed for other reasons",
+      recFromOth:"Records identified from:", websites:"Websites", orgs:"Organisations", cit:"Citation searching", othm:"Other sources",
+      screened:"Records screened", excluded:"Records excluded**", byH:"by a human", byA:"by automation tools",
+      sought:"Reports sought for retrieval", notret:"Reports not retrieved", assessed:"Reports assessed for eligibility", repExc:"Reports excluded:", reason:"Reason",
+      stuInc:"Studies included in review", repInc:"Reports of included studies", newStu:"New studies included in review", newRep:"Reports of new included studies",
+      prevStu:"Studies included in previous version of review", prevRep:"Reports of studies included in previous version of review",
+      totStu:"Total studies included in review", totRep:"Reports of total included studies",
+      fn1:"*Consider, if feasible to do so, reporting the number of records identified from each database or register searched (rather than the total number across all databases/registers).",
+      fn2:"**If automation tools were used, indicate how many records were excluded by a human and how many were excluded by automation tools.",
+      src:"From: Page MJ, et al. BMJ 2021;372:n71. doi:10.1136/bmj.n71. CC BY 4.0." }
+  },
+  fr: {
+    title: "Générateur de diagramme de flux PRISMA 2020", brand: "AtioSci Lab · fonctionne hors ligne · aucune donnée envoyée",
+    inputs: "Saisie", optUpdated: "Revue mise à jour (inclut les études d'une version précédente)",
+    optOther: "Études aussi identifiées par d'autres méthodes (sites web, organisations, recherche de citations)",
+    optFoot: "Afficher les notes sous le diagramme", optAuto: "Détailler les exclusions : personne / outil d'automatisation",
+    gId: "Identification – bases de données & registres", gScr: "Sélection – bases de données & registres",
+    gOth: "Autres méthodes", gInc: "Inclusion", gPrev: "Version précédente de la revue",
+    databases: "Documents issus des bases de données", registers: "Documents issus des registres",
+    dbList: "Facultatif : documents par base (un par ligne, p. ex. MEDLINE = 150)",
+    dup: "Doublons retirés", auto: "Documents jugés inéligibles par des outils d'automatisation",
+    rem: "Documents retirés pour d'autres raisons", screened: "Documents examinés", excluded: "Documents exclus",
+    excH: "… exclus par une personne", excA: "… exclus par un outil d'automatisation",
+    sought: "Rapports recherchés pour récupération", notret: "Rapports non récupérés", assessed: "Rapports évalués pour l'éligibilité",
+    reasons: "Rapports exclus – motifs", addReason: "+ Ajouter un motif", reasonPh: "Motif",
+    websites: "Documents issus de sites web", orgs: "Documents issus d'organisations", cit: "Documents issus de la recherche de citations",
+    othm: "Documents issus d'autres sources", stuInc: "Études incluses", repInc: "Rapports des études incluses",
+    prevStu: "Études incluses dans la version précédente", prevRep: "Rapports des études de la version précédente",
+    totStu: "Total des études incluses", totRep: "Rapports du total des études incluses",
+    example: "Charger l'exemple", reset: "Tout effacer", svg: "Télécharger SVG", png: "Télécharger PNG (haute déf.)", print: "Imprimer / PDF",
+    checksTitle: "Contrôles de cohérence", ok: "OK", bad: "À VÉRIFIER", info: "INFO", noData: "Saisissez des effectifs pour lancer les contrôles.",
+    c1: "Documents examinés = identifiés − retirés avant la sélection", c2: "Documents exclus ≤ documents examinés",
+    c3: "Rapports recherchés = documents examinés − documents exclus (un écart peut être légitime : à expliquer dans les Méthodes)",
+    c4: "Rapports évalués = rapports recherchés − rapports non récupérés",
+    c5: "Rapports des études incluses = rapports évalués − rapports exclus (toutes voies)",
+    c6: "Études incluses ≤ rapports des études incluses", c7: "Exclusions par une personne + par un outil = documents exclus",
+    c8: "Totaux = nouvelles + version précédente", c9: "Autres méthodes : rapports évalués = recherchés − non récupérés",
+    footer: "Libellés : traduction non officielle (AtioSci Lab) du modèle de diagramme de flux PRISMA 2020 (Page MJ, et al. BMJ 2021;372:n71. doi:10.1136/bmj.n71), sous licence CC BY 4.0. Traduction officielle (Cochrane France) : prisma-statement.org/translations. Non affilié au PRISMA Group. Vos données restent dans ce navigateur.",
+    d: { hdrDb:"Identification des études via les bases de données et les registres", hdrDbU:"Identification des nouvelles études via les bases de données et les registres",
+      hdrOth:"Identification des études via d'autres méthodes", hdrOthU:"Identification des nouvelles études via d'autres méthodes", hdrPrev:"Études précédentes",
+      sideId:"Identification", sideScr:"Sélection", sideInc:"Inclusion",
+      recFrom:"Documents identifiés à partir de* :", databases:"Bases de données", registers:"Registres",
+      removed:"Documents retirés avant la sélection :", dup:"Doublons retirés", auto:"Documents jugés inéligibles par des outils d'automatisation", rem:"Documents retirés pour d'autres raisons",
+      recFromOth:"Documents identifiés à partir de :", websites:"Sites web", orgs:"Organisations", cit:"Recherche de citations", othm:"Autres sources",
+      screened:"Documents examinés", excluded:"Documents exclus**", byH:"par une personne", byA:"par un outil d'automatisation",
+      sought:"Rapports recherchés pour récupération", notret:"Rapports non récupérés", assessed:"Rapports évalués pour l'éligibilité", repExc:"Rapports exclus :", reason:"Motif",
+      stuInc:"Études incluses dans la revue", repInc:"Rapports des études incluses", newStu:"Nouvelles études incluses dans la revue", newRep:"Rapports des nouvelles études incluses",
+      prevStu:"Études incluses dans la version précédente de la revue", prevRep:"Rapports des études incluses dans la version précédente",
+      totStu:"Total des études incluses dans la revue", totRep:"Rapports du total des études incluses",
+      fn1:"*Si possible, indiquez le nombre de documents identifiés dans chaque base de données ou registre interrogé (plutôt que le total pour l'ensemble des bases/registres).",
+      fn2:"**Si des outils d'automatisation ont été utilisés, indiquez combien de documents ont été exclus par une personne et combien par des outils d'automatisation.",
+      src:"D'après : Page MJ, et al. BMJ 2021;372:n71. doi:10.1136/bmj.n71. CC BY 4.0 (traduction non officielle)." }
+  }
+};
+
+const NUM_FIELDS = ["databases","registers","dup","auto","rem","screened","excluded","excH","excA","sought","notret","assessed",
+  "stuInc","repInc","websites","orgs","cit","othm","oSought","oNotret","oAssessed","prevStu","prevRep","totStu","totRep"];
+const STORE_KEY = "atiosci-prisma2020-flow-v1";
+const DEFAULT_LANG = document.body.dataset.defaultLang || "en";
+
+function blank() {
+  const f = {}; NUM_FIELDS.forEach(k => f[k] = "");
+  return { lang: DEFAULT_LANG, updated:false, other:false, foot:true, autoSplit:false, f, dbList:"",
+           reasons:[{l:"",n:""},{l:"",n:""},{l:"",n:""}], oReasons:[{l:"",n:""},{l:"",n:""}] };
+}
+let state = load();
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && s.f) { const b = blank(); return Object.assign(b, s, {f:Object.assign(b.f, s.f)}); } } catch (e) {}
+  return blank();
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+const T = () => I18N[state.lang];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const num = v => (v === "" || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+
+// ---------------------------------------------------------------- form
+function rowHtml(key, label, src) {
+  const val = (src || state.f)[key];
+  return `<div class="row"><label for="in-${key}">${esc(label)}</label><input type="number" min="0" step="1" id="in-${key}" data-k="${key}" value="${esc(val)}"></div>`;
+}
+function reasonsHtml(list, which) {
+  const t = T();
+  return list.map((r, i) => `<div class="reason"><input type="text" aria-label="${esc(t.reasonPh)} ${i+1}" placeholder="${esc(t.reasonPh)} ${i+1}" data-r="${which}" data-i="${i}" data-p="l" value="${esc(r.l)}"><input type="number" min="0" aria-label="n" placeholder="n" data-r="${which}" data-i="${i}" data-p="n" value="${esc(r.n)}"><button type="button" aria-label="remove" data-del="${which}" data-i="${i}">×</button></div>`).join("")
+    + `<button type="button" data-add="${which}">${esc(t.addReason)}</button>`;
+}
+function buildForm() {
+  const t = T();
+  document.documentElement.lang = state.lang;
+  document.getElementById("t-title").textContent = t.title;
+  document.title = t.title + " · AtioSci Lab";
+  document.getElementById("t-brand").textContent = t.brand;
+  document.getElementById("t-inputs").textContent = t.inputs;
+  document.getElementById("t-footer").textContent = t.footer;
+  ["example","reset","svg","png","print"].forEach(k => document.getElementById("btn-" + k).textContent = t[k]);
+  document.getElementById("lang-en").setAttribute("aria-pressed", state.lang === "en");
+  document.getElementById("lang-fr").setAttribute("aria-pressed", state.lang === "fr");
+  document.getElementById("opts").innerHTML =
+    [["updated", t.optUpdated], ["other", t.optOther], ["autoSplit", t.optAuto], ["foot", t.optFoot]]
+      .map(([k, l]) => `<label><input type="checkbox" data-o="${k}" ${state[k] ? "checked" : ""}> ${esc(l)}</label>`).join("");
+  let h = `<fieldset><legend>${esc(t.gId)}</legend>` + rowHtml("databases", t.databases) + rowHtml("registers", t.registers)
+    + `<label class="hint" for="in-dblist">${esc(t.dbList)}</label><textarea id="in-dblist" data-dblist="1">${esc(state.dbList)}</textarea>`
+    + rowHtml("dup", t.dup) + rowHtml("auto", t.auto) + rowHtml("rem", t.rem) + `</fieldset>`;
+  h += `<fieldset><legend>${esc(t.gScr)}</legend>` + rowHtml("screened", t.screened) + rowHtml("excluded", t.excluded)
+    + (state.autoSplit ? rowHtml("excH", t.excH) + rowHtml("excA", t.excA) : "")
+    + rowHtml("sought", t.sought) + rowHtml("notret", t.notret) + rowHtml("assessed", t.assessed)
+    + `<div class="hint">${esc(t.reasons)}</div>` + reasonsHtml(state.reasons, "reasons") + `</fieldset>`;
+  if (state.other) {
+    h += `<fieldset><legend>${esc(t.gOth)}</legend>` + rowHtml("websites", t.websites) + rowHtml("orgs", t.orgs)
+      + rowHtml("cit", t.cit) + rowHtml("othm", t.othm) + rowHtml("oSought", t.sought) + rowHtml("oNotret", t.notret)
+      + rowHtml("oAssessed", t.assessed) + `<div class="hint">${esc(t.reasons)}</div>` + reasonsHtml(state.oReasons, "oReasons") + `</fieldset>`;
+  }
+  h += `<fieldset><legend>${esc(t.gInc)}</legend>` + rowHtml("stuInc", t.stuInc) + rowHtml("repInc", t.repInc) + `</fieldset>`;
+  if (state.updated) {
+    h += `<fieldset><legend>${esc(t.gPrev)}</legend>` + rowHtml("prevStu", t.prevStu) + rowHtml("prevRep", t.prevRep)
+      + rowHtml("totStu", t.totStu) + rowHtml("totRep", t.totRep) + `</fieldset>`;
+  }
+  document.getElementById("form").innerHTML = h;
+}
+
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.k) state.f[el.dataset.k] = el.value;
+  else if (el.dataset.r) state[el.dataset.r][+el.dataset.i][el.dataset.p] = el.value;
+  else if (el.dataset.dblist) state.dbList = el.value;
+  else return;
+  save(); draw();
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.o) { state[el.dataset.o] = el.checked; save(); buildForm(); draw(); }
+});
+document.addEventListener("click", e => {
+  const el = e.target;
+  if (el.dataset.add) { state[el.dataset.add].push({l:"", n:""}); save(); buildForm(); draw(); }
+  else if (el.dataset.del) { state[el.dataset.del].splice(+el.dataset.i, 1); save(); buildForm(); draw(); }
+});
+document.getElementById("lang-en").onclick = () => { state.lang = "en"; save(); buildForm(); draw(); };
+document.getElementById("lang-fr").onclick = () => { state.lang = "fr"; save(); buildForm(); draw(); };
+document.getElementById("btn-reset").onclick = () => { const l = state.lang; state = blank(); state.lang = l; save(); buildForm(); draw(); };
+document.getElementById("btn-example").onclick = () => {
+  const l = state.lang, ex = blank(); ex.lang = l; ex.other = true; ex.autoSplit = true;
+  Object.assign(ex.f, {databases:250, registers:20, dup:40, auto:10, rem:0, screened:220, excluded:155, excH:135, excA:20,
+    sought:60, notret:4, assessed:56, stuInc:32, repInc:36, websites:5, orgs:0, cit:7, othm:0, oSought:12, oNotret:1, oAssessed:11});
+  ex.dbList = "MEDLINE = 150\nEmbase = 100";
+  ex.reasons = l === "fr" ? [{l:"Population non éligible",n:10},{l:"Schéma d'étude non éligible",n:8},{l:"Critère de jugement non éligible",n:6},{l:"Intervention non éligible",n:1}]
+                          : [{l:"Wrong population",n:10},{l:"Wrong study design",n:8},{l:"Wrong outcome",n:6},{l:"Wrong intervention",n:1}];
+  ex.oReasons = l === "fr" ? [{l:"Population non éligible",n:3},{l:"Comparateur non éligible",n:3}] : [{l:"Wrong population",n:3},{l:"Wrong comparator",n:3}];
+  state = ex; save(); buildForm(); draw();
+};
+
+// ---------------------------------------------------------------- checks
+function sumReasons(list) { return list.reduce((a, r) => a + (num(r.n) || 0), 0); }
+function runChecks() {
+  const t = T(), f = state.f, n = k => num(f[k]), out = [];
+  const add = (cond, okText, kind) => out.push({ kind: cond ? "ok" : (kind || "bad"), text: okText });
+  const ident = (n("databases") ?? 0) + (n("registers") ?? 0);
+  if (n("screened") !== null && (n("databases") !== null || n("registers") !== null))
+    add(n("screened") === ident - (n("dup") || 0) - (n("auto") || 0) - (n("rem") || 0), t.c1);
+  if (n("excluded") !== null && n("screened") !== null) add(n("excluded") <= n("screened"), t.c2);
+  if (state.autoSplit && n("excluded") !== null && (n("excH") !== null || n("excA") !== null))
+    add((n("excH") || 0) + (n("excA") || 0) === n("excluded"), t.c7);
+  if (n("sought") !== null && n("screened") !== null && n("excluded") !== null)
+    add(n("sought") === n("screened") - n("excluded"), t.c3, "info");
+  if (n("assessed") !== null && n("sought") !== null) add(n("assessed") === n("sought") - (n("notret") || 0), t.c4);
+  if (state.other && n("oAssessed") !== null && n("oSought") !== null) add(n("oAssessed") === n("oSought") - (n("oNotret") || 0), t.c9);
+  if (n("repInc") !== null && n("assessed") !== null) {
+    let exp = n("assessed") - sumReasons(state.reasons);
+    if (state.other) exp += (n("oAssessed") || 0) - sumReasons(state.oReasons);
+    add(n("repInc") === exp, t.c5);
+  }
+  if (n("stuInc") !== null && n("repInc") !== null) add(n("stuInc") <= n("repInc"), t.c6);
+  if (state.updated && (n("totStu") !== null || n("totRep") !== null))
+    add((n("totStu") === null || n("totStu") === (n("stuInc") || 0) + (n("prevStu") || 0)) &&
+        (n("totRep") === null || n("totRep") === (n("repInc") || 0) + (n("prevRep") || 0)), t.c8);
+  const box = document.getElementById("checks");
+  box.innerHTML = `<h2>${esc(t.checksTitle)}</h2>` + (out.length ? "<ul>" + out.map(c =>
+    `<li class="${c.kind}"><span class="tag">${esc(t[c.kind])}</span><span>${esc(c.text)}</span></li>`).join("") + "</ul>"
+    : `<p class="hint">${esc(t.noData)}</p>`);
+}
+
+// ---------------------------------------------------------------- diagram
+const FONT_PX = 12.5, LINE = 16, PAD = 8, FONT_FAMILY = "Arial, Helvetica, sans-serif";
+const ctx = document.createElement("canvas").getContext("2d");
+function measure(s) { ctx.font = `${FONT_PX}px ${FONT_FAMILY}`; return ctx.measureText(s).width; }
+function wrap(text, width) {
+  const words = String(text).split(" "), lines = []; let cur = "";
+  words.forEach(w => { const test = cur ? cur + " " + w : w; if (measure(test) > width && cur) { lines.push(cur); cur = w; } else cur = test; });
+  if (cur) lines.push(cur);
+  return lines;
+}
+function nTxt(v) { const x = num(v); return `(n = ${x === null ? "" : x})`; }  // non-breaking: never split "(n = x)"
+function boxLines(items, width) { return items.flatMap(s => wrap(s, width - 2 * PAD)); }
+
+function draw() {
+  runChecks();
+  const t = T().d, f = state.f, upd = state.updated, oth = state.other;
+  const W = { main: 250, side: 250, oMain: 215, oSide: 215, prev: 215, arrow: 44, gap: 34, label: 26 };
+  // column x positions
+  let x = 10 + W.label + 14; const X = {};
+  if (upd) { X.prev = x; x += W.prev + W.gap; }
+  X.main = x; X.side = x + W.main + W.arrow; x = X.side + W.side;
+  if (oth) { X.oMain = x + W.gap; X.oSide = X.oMain + W.oMain + W.arrow; x = X.oSide + W.oSide; }
+  const totalW = x + 10;
+  // per-database breakdown
+  const dbLines = state.dbList.split(/\n/).map(s => s.trim()).filter(Boolean).map(s => {
+    const m = s.split(/[=:]/); return m.length > 1 ? `${m[0].trim()} ${nTxt(m.slice(1).join("=").trim())}` : s; });
+  // box contents
+  const B = {};
+  B.id = [t.recFrom, `${t.databases} ${nTxt(f.databases)}`, ...dbLines.map(s => "  " + s), `${t.registers} ${nTxt(f.registers)}`];
+  B.removed = [t.removed, `${t.dup} ${nTxt(f.dup)}`, `${t.auto} ${nTxt(f.auto)}`, `${t.rem} ${nTxt(f.rem)}`];
+  B.screened = [t.screened, nTxt(f.screened)];
+  B.excluded = [t.excluded, nTxt(f.excluded)];
+  if (state.autoSplit) B.excluded.push(`${t.byH} ${nTxt(f.excH)}`, `${t.byA} ${nTxt(f.excA)}`);
+  B.sought = [t.sought, nTxt(f.sought)];
+  B.notret = [t.notret, nTxt(f.notret)];
+  B.assessed = [t.assessed, nTxt(f.assessed)];
+  const reasonLines = list => { const r = list.filter(x => x.l || x.n !== ""); return r.length ? r.map((x, i) => `${x.l || t.reason + " " + (i+1)} ${nTxt(x.n)}`) : [`${t.reason} 1 (n = )`, `${t.reason} 2 (n = )`, `${t.reason} 3 (n = )`]; };
+  B.repExc = [t.repExc, ...reasonLines(state.reasons)];
+  B.incl = upd ? [`${t.newStu} ${nTxt(f.stuInc)}`, `${t.newRep} ${nTxt(f.repInc)}`] : [`${t.stuInc} ${nTxt(f.stuInc)}`, `${t.repInc} ${nTxt(f.repInc)}`];
+  if (oth) {
+    B.oId = [t.recFromOth, `${t.websites} ${nTxt(f.websites)}`, `${t.orgs} ${nTxt(f.orgs)}`, `${t.cit} ${nTxt(f.cit)}`];
+    if (num(f.othm) !== null) B.oId.push(`${t.othm} ${nTxt(f.othm)}`);
+    B.oSought = [t.sought, nTxt(f.oSought)]; B.oNotret = [t.notret, nTxt(f.oNotret)];
+    B.oAssessed = [t.assessed, nTxt(f.oAssessed)]; B.oRepExc = [t.repExc, ...reasonLines(state.oReasons)];
+  }
+  if (upd) { B.prev = [`${t.prevStu} ${nTxt(f.prevStu)}`, `${t.prevRep} ${nTxt(f.prevRep)}`];
+             B.tot = [`${t.totStu} ${nTxt(f.totStu)}`, `${t.totRep} ${nTxt(f.totRep)}`]; }
+  const L = {}; const width = { id: W.main, removed: W.side, screened: W.main, excluded: W.side, sought: W.main, notret: W.side,
+    assessed: W.main, repExc: W.side, incl: W.main, oId: W.oMain, oSought: W.oMain, oNotret: W.oSide, oAssessed: W.oMain,
+    oRepExc: W.oSide, prev: W.prev, tot: W.prev };
+  Object.keys(B).forEach(k => L[k] = boxLines(B[k], width[k]));
+  const hOf = k => L[k] ? L[k].length * LINE + 2 * PAD : 0;
+  // rows
+  const headerY = 10, headerH = 44, gapY = 30;
+  const rows = {};
+  let y = headerY + headerH + 18;
+  rows.id = { y, h: Math.max(hOf("id"), hOf("removed"), hOf("oId"), hOf("prev")) }; y += rows.id.h + gapY;
+  rows.s1 = { y, h: Math.max(hOf("screened"), hOf("excluded")) }; y += rows.s1.h + gapY;
+  rows.s2 = { y, h: Math.max(hOf("sought"), hOf("notret"), hOf("oSought"), hOf("oNotret")) }; y += rows.s2.h + gapY;
+  rows.s3 = { y, h: Math.max(hOf("assessed"), hOf("repExc"), hOf("oAssessed"), hOf("oRepExc")) }; y += rows.s3.h + gapY;
+  // the rotated side label needs room: keep the Included band at least as tall as its label
+  const sideMin = measure(T().d.sideInc) + 22;
+  rows.inc = { y, h: Math.max(hOf("incl"), upd ? 0 : sideMin) }; y += rows.inc.h;
+  if (upd) { y += gapY; rows.tot = { y, h: Math.max(hOf("tot"), sideMin - rows.inc.h - gapY) }; y += rows.tot.h; }
+  let footY = y + 22;
+  const foot = state.foot ? [t.fn1, t.fn2, t.src].flatMap(s => wrap(s, totalW - 30).map(l => l)) : [];
+  const totalH = footY + foot.length * 14 + 14;
+  // svg
+  const S = [];
+  const rect = (x, y, w, h, fill, stroke) => S.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke || "#000"}" stroke-width="1"/>`);
+  const text = (x, y, s, opts = {}) => S.push(`<text x="${x}" y="${y}" font-family="${FONT_FAMILY}" font-size="${opts.size || FONT_PX}" ${opts.bold ? 'font-weight="bold"' : ""} ${opts.anchor ? `text-anchor="${opts.anchor}"` : ""} ${opts.rot ? `transform="rotate(-90 ${x} ${y})"` : ""} fill="${opts.fill || "#000"}">${esc(s)}</text>`);
+  const box = (k, x, y, w, h, grey) => {
+    rect(x, y, w, h, grey ? "#EDEDED" : "#FFFFFF");
+    const lines = L[k], top = y + (h - lines.length * LINE) / 2 + LINE - 4;
+    lines.forEach((ln, i) => text(x + PAD, top + i * LINE, ln));
+  };
+  const arrow = (x1, y1, x2, y2) => S.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="1.2" marker-end="url(#ah)"/>`);
+  const poly = pts => S.push(`<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#ah)"/>`);
+  // headers
+  const header = (x, w, s) => { rect(x, headerY, w, headerH, "#F6D776", "#000"); const ls = wrap(s, w - 16); ls.forEach((l, i) => text(x + w / 2, headerY + headerH / 2 - (ls.length - 1) * 8 + 4 + i * 16, l, { bold: true, anchor: "middle" })); };
+  header(X.main, W.main + W.arrow + W.side, upd ? t.hdrDbU : t.hdrDb);
+  if (oth) header(X.oMain, W.oMain + W.arrow + W.oSide, upd ? t.hdrOthU : t.hdrOth);
+  if (upd) header(X.prev, W.prev, t.hdrPrev);
+  // side labels
+  const side = (y, h, s) => { S.push(`<rect x="10" y="${y}" width="${W.label}" height="${h}" rx="6" fill="#B8D3EE" stroke="#000" stroke-width="1"/>`); text(10 + W.label / 2 + 5, y + h / 2, s, { bold: true, anchor: "middle", rot: true }); };
+  side(rows.id.y, rows.id.h, t.sideId);
+  side(rows.s1.y, rows.s3.y + rows.s3.h - rows.s1.y, t.sideScr);
+  side(rows.inc.y, (upd ? rows.tot.y + rows.tot.h : rows.inc.y + rows.inc.h) - rows.inc.y, t.sideInc);
+  // left column boxes
+  const mid = (r, k) => r.y + (r.h - hOf(k)) / 2;
+  const put = (k, x, w, r, grey) => { const yy = mid(r, k); box(k, x, yy, w, hOf(k), grey); return { x, y: yy, w, h: hOf(k) }; };
+  const bId = put("id", X.main, W.main, rows.id), bRem = put("removed", X.side, W.side, rows.id);
+  const bScr = put("screened", X.main, W.main, rows.s1), bExc = put("excluded", X.side, W.side, rows.s1);
+  const bSou = put("sought", X.main, W.main, rows.s2), bNot = put("notret", X.side, W.side, rows.s2);
+  const bAss = put("assessed", X.main, W.main, rows.s3), bRex = put("repExc", X.side, W.side, rows.s3);
+  const bInc = put("incl", X.main, W.main, rows.inc);
+  const cx = b => b.x + b.w / 2, cy = b => b.y + b.h / 2;
+  [[bId, bScr], [bScr, bSou], [bSou, bAss], [bAss, bInc]].forEach(([a, b]) => arrow(cx(a), a.y + a.h, cx(b), b.y - 1));
+  [[bId, bRem], [bScr, bExc], [bSou, bNot], [bAss, bRex]].forEach(([a, b]) => arrow(a.x + a.w, cy(a), b.x - 1, cy(a)));
+  if (oth) {
+    const oId = put("oId", X.oMain, W.oMain, rows.id, true);
+    const oSou = put("oSought", X.oMain, W.oMain, rows.s2, true), oNot = put("oNotret", X.oSide, W.oSide, rows.s2, true);
+    const oAss = put("oAssessed", X.oMain, W.oMain, rows.s3, true), oRex = put("oRepExc", X.oSide, W.oSide, rows.s3, true);
+    arrow(cx(oId), oId.y + oId.h, cx(oSou), oSou.y - 1); arrow(cx(oSou), oSou.y + oSou.h, cx(oAss), oAss.y - 1);
+    arrow(oSou.x + oSou.w, cy(oSou), oNot.x - 1, cy(oSou)); arrow(oAss.x + oAss.w, cy(oAss), oRex.x - 1, cy(oAss));
+    poly([[cx(oAss), oAss.y + oAss.h], [cx(oAss), cy(bInc)], [bInc.x + bInc.w + 1, cy(bInc)]]);
+  }
+  if (upd) {
+    const bPrev = put("prev", X.prev, W.prev, rows.id, true), bTot = put("tot", X.prev, W.prev, rows.tot);
+    arrow(cx(bPrev), bPrev.y + bPrev.h, cx(bTot), bTot.y - 1);
+    poly([[cx(bInc), bInc.y + bInc.h], [cx(bInc), cy(bTot)], [bTot.x + bTot.w + 1, cy(bTot)]]);
+  }
+  foot.forEach((l, i) => text(14, footY + i * 14, l, { size: 10.5, fill: "#333" }));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" role="img" aria-label="PRISMA 2020 flow diagram">`
+    + `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>`
+    + `<rect width="100%" height="100%" fill="#fff"/>` + S.join("") + `</svg>`;
+  lastSvg = svg;  // keep the raw string: outerHTML would turn U+00A0 into &nbsp; (invalid XML)
+  document.getElementById("svgwrap").innerHTML = svg;
+}
+let lastSvg = "";
+
+// ---------------------------------------------------------------- export
+function svgString() { return '<?xml version="1.0" encoding="UTF-8"?>\n' + lastSvg; }
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+document.getElementById("btn-svg").onclick = () => download(new Blob([svgString()], { type: "image/svg+xml" }), "PRISMA2020_flow_diagram.svg");
+document.getElementById("btn-png").onclick = () => {
+  const svgEl = document.querySelector("#svgwrap svg"), w = +svgEl.getAttribute("width"), h = +svgEl.getAttribute("height"), scale = 3;
+  const img = new Image();
+  img.onload = () => { const c = document.createElement("canvas"); c.width = w * scale; c.height = h * scale; const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => download(b, "PRISMA2020_flow_diagram.png"), "image/png"); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString());
+};
+document.getElementById("btn-print").onclick = () => {
+  const wdw = window.open("", "_blank");
+  if (!wdw) return;
+  wdw.document.write(`<!doctype html><title>PRISMA 2020</title><style>@page{size:auto;margin:12mm}body{margin:0}svg{max-width:100%;height:auto}</style>${lastSvg}`);
+  wdw.document.close(); wdw.focus(); setTimeout(() => wdw.print(), 300);
+};
+
+buildForm(); draw();
+</script>
+</body>
+</html>
