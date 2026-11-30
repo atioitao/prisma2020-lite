@@ -31,7 +31,7 @@
 
 ## How to cite / Citer
 
-See `CITATION.cff`. Once this release is archived on Zenodo, cite the DOI shown there instead of the URL.
+See `CITATION.cff` (on GitHub: "Cite this repository").
 
 AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.0.0) [Software and templates]. https://sci.atioou.com/en/tools/prisma-2020-flow-diagram/
 
