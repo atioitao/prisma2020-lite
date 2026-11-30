@@ -1,0 +1,42 @@
+{
+  "title": "PRISMA 2020 Lite: free flow-diagram calculator and screening tracker for systematic reviews (Excel / Google Sheets / offline HTML; English and French)",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "AtioSci Lab (ATIO OÜ)"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "PRISMA 2020",
+    "systematic review",
+    "flow diagram",
+    "screening",
+    "evidence synthesis",
+    "meta-analysis",
+    "reporting guideline",
+    "revue systématique",
+    "diagramme de flux"
+  ],
+  "description": "<p>PRISMA 2020 Lite is a free toolkit for authors of systematic reviews. It records title/abstract and full-text screening decisions, calculates every count in the PRISMA 2020 flow diagram (records identified, duplicates removed, records screened and excluded, reports sought, not retrieved and assessed, reports excluded with reasons, studies and reports included), and flags counts that do not reconcile with 10 checks. An offline HTML generator exports the diagram as SVG or PNG. A tracker for the PRISMA 2020 checklist (42 rows) and PRISMA 2020 for Abstracts (12 items) is included. English and French editions.</p><p>PRISMA 2020 Lite est une boîte à outils gratuite pour les auteurs de revues systématiques : suivi de la sélection, calcul de chaque effectif du diagramme de flux PRISMA 2020 avec 10 contrôles de cohérence, générateur de diagramme hors ligne et suivi des checklists. Éditions française et anglaise.</p><p>The PRISMA 2020 checklists and flow-diagram structure are reproduced under CC BY 4.0 from Page MJ, et al. BMJ 2021;372:n71. Not affiliated with or endorsed by the PRISMA Group. Full system: https://sci.atioou.com</p>",
+  "related_identifiers": [
+    {
+      "identifier": "10.1136/bmj.n71",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://sci.atioou.com",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/atioitao/prisma2020-lite",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "access_right": "open",
+  "language": "eng"
+}
