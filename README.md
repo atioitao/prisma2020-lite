@@ -1,5 +1,7 @@
 # PRISMA 2020 Lite
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24692797.svg)](https://doi.org/10.5281/zenodo.24692797)
+
 **Free PRISMA 2020 flow-diagram calculator and screening tracker** for systematic reviews. Excel, Google Sheets and LibreOffice workbook, plus an offline HTML flow-diagram generator. English and French.
 
 **Calculateur gratuit de diagramme de flux PRISMA 2020 et outil de suivi de la sélection** pour revues systématiques. Classeur Excel, Google Sheets et LibreOffice, et générateur HTML hors ligne. Français et anglais.
@@ -31,9 +33,9 @@
 
 ## How to cite / Citer
 
-See `CITATION.cff` (on GitHub: "Cite this repository").
+See `CITATION.cff` (on GitHub: "Cite this repository"). The DOI below always points to the latest version.
 
-AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.0.0) [Software and templates]. https://sci.atioou.com/en/tools/prisma-2020-flow-diagram/
+AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.0.0) [Software and templates]. Zenodo. https://doi.org/10.5281/zenodo.24692797
 
 Please also cite / Citez aussi : Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement: an updated guideline for reporting systematic reviews. *BMJ* 2021;372:n71. doi:10.1136/bmj.n71
 
