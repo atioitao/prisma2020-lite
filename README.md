@@ -13,6 +13,7 @@
 - Runs **10 checks** that the numbers add up before you submit.
 - Tracks the 42 rows of the PRISMA 2020 checklist and the 12 items of PRISMA 2020 for Abstracts.
 - `flow_generator.html` draws the diagram in your browser (offline, nothing uploaded) and exports SVG or PNG.
+- `notion_import_pack/` lets you build the same tracker in your own Notion workspace (about 20 minutes).
 
 ## Fonctions
 
@@ -21,6 +22,7 @@
 - Lance **10 contrôles de cohérence** avant soumission.
 - Suit les 42 lignes de la checklist PRISMA 2020 et les 12 items de PRISMA 2020 pour les résumés.
 - `flow_generator.html` dessine le diagramme dans le navigateur (hors ligne, rien n'est envoyé) et l'exporte en SVG ou PNG.
+- `notion_import_pack/` permet de construire le même suivi dans votre propre espace Notion (environ 20 minutes).
 
 ## Files / Fichiers
 
@@ -30,12 +32,18 @@
 | `PRISMA2020_Lite_FR.xlsx` | Classeur français |
 | `flow_generator.html` | Offline flow-diagram generator (EN/FR toggle) |
 | `QUICKSTART_EN.pdf` / `DEMARRAGE_FR.pdf` | 2-page quick start / démarrage rapide |
+| `notion_import_pack/en/`, `notion_import_pack/fr/` | Notion version: 4 CSV databases + build guide / version Notion : 4 bases CSV + guide |
+
+## Changes / Nouveautés
+
+- **1.1.0 (2026-12-01):** added the Notion import pack (EN/FR). / ajout du pack d'import Notion (FR/EN).
+- **1.0.0 (2026-11-30):** first release. / première version.
 
 ## How to cite / Citer
 
 See `CITATION.cff` (on GitHub: "Cite this repository"). The DOI below always points to the latest version.
 
-AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.0.0) [Software and templates]. Zenodo. https://doi.org/10.5281/zenodo.24692797
+AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.1.0) [Software and templates]. Zenodo. https://doi.org/10.5281/zenodo.24692797
 
 Please also cite / Citez aussi : Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement: an updated guideline for reporting systematic reviews. *BMJ* 2021;372:n71. doi:10.1136/bmj.n71
 
