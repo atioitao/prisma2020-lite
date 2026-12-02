@@ -36,6 +36,7 @@
 
 ## Changes / Nouveautés
 
+- **1.1.1 (2026-12-02):** corrected the website address on the quick-start covers; no change to the tools. / adresse du site corrigée sur la couverture des guides ; outils inchangés.
 - **1.1.0 (2026-12-01):** added the Notion import pack (EN/FR). / ajout du pack d'import Notion (FR/EN).
 - **1.0.0 (2026-11-30):** first release. / première version.
 
@@ -43,7 +44,7 @@
 
 See `CITATION.cff` (on GitHub: "Cite this repository"). The DOI below always points to the latest version.
 
-AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.1.0) [Software and templates]. Zenodo. https://doi.org/10.5281/zenodo.24692797
+AtioSci Lab (2026). *PRISMA 2020 Lite* (Version 1.1.1) [Software and templates]. Zenodo. https://doi.org/10.5281/zenodo.24692797
 
 Please also cite / Citez aussi : Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement: an updated guideline for reporting systematic reviews. *BMJ* 2021;372:n71. doi:10.1136/bmj.n71
 

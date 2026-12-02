@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use PRISMA 2020 Lite, please cite it as below, together with the PRISMA 2020 statement."
 title: "PRISMA 2020 Lite: free flow-diagram calculator and screening tracker for systematic reviews"
-version: "1.1.0"
-date-released: "2026-12-01"
+version: "1.1.1"
+date-released: "2026-12-02"
 license: CC-BY-4.0
 authors:
   - name: "AtioSci Lab (ATIO OÜ)"
